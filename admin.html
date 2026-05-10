@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — AKASH M</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .admin-layout {
+      display: flex; min-height: calc(100vh - 70px);
+      padding-top: var(--nav-h);
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 260px; flex-shrink: 0;
+      background: var(--bg2); border-right: 1px solid var(--border);
+      padding: 36px 20px;
+      position: sticky; top: var(--nav-h);
+      height: calc(100vh - var(--nav-h)); overflow-y: auto;
+    }
+    .sidebar-title {
+      font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--text2); margin-bottom: 16px; padding: 0 12px;
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 8px; cursor: pointer;
+      transition: all 0.2s; color: var(--text2); font-size: 0.9rem;
+      margin-bottom: 4px; border: 1px solid transparent;
+    }
+    .sidebar-item:hover { background: var(--bg3); color: var(--text); }
+    .sidebar-item.active {
+      background: rgba(232,197,71,0.08);
+      border-color: rgba(232,197,71,0.2); color: var(--gold);
+    }
+    .sidebar-divider { height: 1px; background: var(--border); margin: 20px 12px; }
+    .sidebar-logout {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 8px; cursor: pointer;
+      color: #f87171; font-size: 0.9rem; border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+    .sidebar-logout:hover { background: rgba(248,113,113,0.08); border-color: rgba(248,113,113,0.2); }
+
+    /* ── Main ── */
+    .admin-main { flex: 1; padding: 50px 60px; overflow-y: auto; }
+    .tab-panel { display: none; animation: fadeIn 0.3s ease; }
+    .tab-panel.active { display: block; }
+    .panel-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem; font-weight: 300; margin-bottom: 8px;
+    }
+    .panel-desc { color: var(--text2); font-size: 0.9rem; margin-bottom: 40px; }
+
+    /* ── Photo manager ── */
+    .photo-manager {
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 14px; padding: 28px; margin-bottom: 32px;
+    }
+    .pm-header { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text2); margin-bottom: 18px; }
+    .pm-current {
+      display: flex; align-items: center; gap: 20px; margin-bottom: 20px;
+      padding: 18px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+    }
+    .pm-thumb {
+      width: 80px; height: 95px; border-radius: 8px;
+      background: var(--bg); border: 1px solid var(--border);
+      overflow: hidden; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pm-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .pm-thumb .pm-init {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem; color: var(--gold); opacity: 0.4;
+    }
+    .pm-info { flex: 1; }
+    .pm-status { font-size: 0.9rem; margin-bottom: 4px; }
+    .pm-source { font-size: 0.78rem; color: var(--text2); }
+    .pm-source .src-file  { color: #4ade80; }
+    .pm-source .src-upload { color: var(--gold); }
+    .pm-source .src-none  { color: #f87171; }
+    .pm-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* Upload zone */
+    .upload-zone {
+      border: 2px dashed var(--border); border-radius: 10px;
+      padding: 30px; text-align: center; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .upload-zone:hover, .upload-zone.drag { border-color: var(--gold); background: rgba(232,197,71,0.03); }
+    .upload-zone .uz-icon { font-size: 2rem; margin-bottom: 10px; }
+    .upload-zone .uz-title { font-size: 0.9rem; margin-bottom: 6px; }
+    .upload-zone .uz-desc { font-size: 0.8rem; color: var(--text2); }
+    input[type=file] { display: none; }
+
+    /* Source info banner */
+    .source-banner {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 16px; border-radius: 8px;
+      font-size: 0.83rem; margin-bottom: 16px;
+    }
+    .sb-file   { background: rgba(45,106,79,0.12); border: 1px solid rgba(45,106,79,0.3); color: #4ade80; }
+    .sb-upload { background: rgba(232,197,71,0.08); border: 1px solid rgba(232,197,71,0.2); color: var(--gold); }
+    .sb-none   { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.2); color: #f87171; }
+
+    /* Two col */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    /* Education */
+    .edu-edit-item {
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 10px; padding: 24px; margin-bottom: 16px;
+    }
+    .edu-edit-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem; font-weight: 500; color: var(--gold);
+      margin-bottom: 16px; display: block;
+    }
+
+    /* Projects */
+    .proj-admin-card {
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px 24px;
+      margin-bottom: 12px; display: flex; align-items: flex-start; gap: 16px;
+    }
+    .pac-info { flex: 1; }
+    .pac-title { font-weight: 500; margin-bottom: 4px; }
+    .pac-link  { color: var(--gold); font-size: 0.82rem; }
+    .pac-about { color: var(--text2); font-size: 0.85rem; margin-top: 6px; }
+    .add-project-form {
+      background: var(--bg3); border: 2px dashed var(--border);
+      border-radius: 12px; padding: 30px;
+    }
+    .add-project-form h3 { font-size: 1rem; margin-bottom: 20px; color: var(--text2); }
+
+    @media (max-width: 960px) {
+      .admin-layout { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .sidebar-title, .sidebar-divider { display: none; }
+      .sidebar-item { padding: 9px 12px; font-size: 0.82rem; }
+      .admin-main { padding: 30px 20px; }
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="nav-logo">AM<span class="dot"></span></a>
+    <ul class="nav-links">
+      <li><a href="education.html">Education</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="cv.html">CV</a></li>
+      <li><a href="index.html" class="btn-dashboard">← Portfolio</a></li>
+    </ul>
+  </nav>
+
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">Manage</div>
+      <div class="sidebar-item active" onclick="switchTab('profile',this)"><span>👤</span> Profile</div>
+      <div class="sidebar-item" onclick="switchTab('education',this)"><span>🎓</span> Education</div>
+      <div class="sidebar-item" onclick="switchTab('projects',this)"><span>⚡</span> Projects</div>
+      <div class="sidebar-item" onclick="switchTab('cv',this)"><span>📄</span> CV / Resume</div>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-logout" onclick="doLogout()"><span>🚪</span> Logout</div>
+    </aside>
+
+    <main class="admin-main">
+
+      <!-- ════ PROFILE ════ -->
+      <div class="tab-panel active" id="tab-profile">
+        <h2 class="panel-title">Profile</h2>
+        <p class="panel-desc">Edit your name, contact info, about text and photo.</p>
+
+        <!-- Photo manager -->
+        <div class="photo-manager">
+          <div class="pm-header">Profile Photo</div>
+
+          <div class="pm-current">
+            <div class="pm-thumb">
+              <img id="adminPhotoThumb" src="" style="display:none">
+              <span class="pm-init" id="adminPhotoInit">AM</span>
+            </div>
+            <div class="pm-info">
+              <div class="pm-status" id="photoStatusText">No photo set</div>
+              <div class="pm-source" id="photoSourceText"></div>
+            </div>
+            <div class="pm-actions">
+              <label class="btn btn-outline btn-sm" style="cursor:pointer">
+                📷 Change Photo
+                <input type="file" id="photoUpload" accept="image/*">
+              </label>
+              <button class="btn btn-danger btn-sm" id="deletePhotoBtn" onclick="deletePhoto()" style="display:none">🗑 Delete</button>
+            </div>
+          </div>
+
+          <div class="upload-zone" id="photoDropZone" onclick="document.getElementById('photoUpload').click()">
+            <div class="uz-icon">📷</div>
+            <div class="uz-title">Click or drag photo here to upload</div>
+            <div class="uz-desc">JPG or PNG · Replaces current photo</div>
+          </div>
+        </div>
+
+        <!-- Fields -->
+        <div class="two-col">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="pName" placeholder="e.g. AKASH M">
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="pEmail" placeholder="e.g. akash@email.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" id="pPhone" placeholder="e.g. +91 9000000000">
+        </div>
+        <div class="form-group">
+          <label>About Me</label>
+          <textarea id="pAbout" rows="5" placeholder="Write a short bio..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+      </div>
+
+      <!-- ════ EDUCATION ════ -->
+      <div class="tab-panel" id="tab-education">
+        <h2 class="panel-title">Education</h2>
+        <p class="panel-desc">Edit your educational history.</p>
+        <div id="eduList"></div>
+        <button class="btn btn-primary" onclick="saveEducation()">Save Education</button>
+      </div>
+
+      <!-- ════ PROJECTS ════ -->
+      <div class="tab-panel" id="tab-projects">
+        <h2 class="panel-title">Projects</h2>
+        <p class="panel-desc">Add or remove projects shown on your portfolio.</p>
+        <div class="proj-list" id="projList"></div>
+        <div class="add-project-form">
+          <h3>➕ Add New Project</h3>
+          <div class="form-group">
+            <label>Project Title</label>
+            <input type="text" id="newProjTitle" placeholder="e.g. AI Career Recommender">
+          </div>
+          <div class="form-group">
+            <label>Project Link (optional)</label>
+            <input type="url" id="newProjLink" placeholder="https://github.com/...">
+          </div>
+          <div class="form-group">
+            <label>About / Description</label>
+            <textarea id="newProjAbout" rows="4" placeholder="Describe what this project does..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="addProject()">Add Project</button>
+        </div>
+      </div>
+
+      <!-- ════ CV ════ -->
+      <div class="tab-panel" id="tab-cv">
+        <h2 class="panel-title">CV / Resume</h2>
+        <p class="panel-desc">Upload your CV as a PDF — visitors can view and download it.</p>
+
+        <!-- CV manager -->
+        <div class="photo-manager">
+          <div class="pm-header">Current CV</div>
+          <div class="pm-current">
+            <div style="font-size:2.2rem; flex-shrink:0;">📄</div>
+            <div class="pm-info">
+              <div class="pm-status" id="cvStatusText">No CV uploaded</div>
+              <div class="pm-source" id="cvSourceText"></div>
+            </div>
+            <div class="pm-actions">
+              <label class="btn btn-outline btn-sm" style="cursor:pointer">
+                📤 Upload New CV
+                <input type="file" id="cvFileInput" accept=".pdf">
+              </label>
+              <button class="btn btn-danger btn-sm" id="deleteCVBtn" onclick="deleteCV()" style="display:none">🗑 Delete</button>
+            </div>
+          </div>
+
+          <div class="upload-zone" id="cvDropZone" onclick="document.getElementById('cvFileInput').click()">
+            <div class="uz-icon">📤</div>
+            <div class="uz-title">Click or drag your CV here</div>
+            <div class="uz-desc">PDF only · Max recommended 5 MB</div>
+          </div>
+        </div>
+
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:20px;font-size:0.85rem;color:var(--text2);line-height:1.8">
+          💡 <strong style="color:var(--text)">Tip:</strong> You can also just drop <code style="color:var(--gold)">cv.pdf</code> into the <code style="color:var(--gold)">files/</code> folder inside the portfolio — the site will pick it up automatically without uploading here.
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    if (!requireAdmin()) {}
+
+    // ── Tab switch ─────────────────────────────
+    function switchTab(name, el) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      if (el) el.classList.add('active');
+    }
+
+    // ── Profile ────────────────────────────────
+    function loadProfileTab() {
+      const p = getData('profile');
+      document.getElementById('pName').value  = p.name;
+      document.getElementById('pEmail').value = p.email;
+      document.getElementById('pPhone').value = p.phone;
+      document.getElementById('pAbout').value = p.about;
+      refreshPhotoUI();
+    }
+
+    function refreshPhotoUI() {
+      resolvePhoto(function(src, source) {
+        const thumb = document.getElementById('adminPhotoThumb');
+        const init  = document.getElementById('adminPhotoInit');
+        const delBtn = document.getElementById('deletePhotoBtn');
+        const statusEl = document.getElementById('photoStatusText');
+        const sourceEl = document.getElementById('photoSourceText');
+
+        const profile = getData('profile');
+        const initials = profile.name.split(' ').map(n=>n[0]).join('').toUpperCase();
+        init.textContent = initials;
+
+        if (src) {
+          thumb.src = src; thumb.style.display = 'block'; init.style.display = 'none';
+        } else {
+          thumb.style.display = 'none'; init.style.display = 'block';
+        }
+
+        if (source === 'upload') {
+          statusEl.textContent = 'Custom photo uploaded';
+          sourceEl.innerHTML = '<span class="src-upload">● From admin upload</span>';
+          delBtn.style.display = 'inline-flex';
+        } else if (source === 'file') {
+          statusEl.textContent = 'Photo loaded from files/ folder';
+          sourceEl.innerHTML = '<span class="src-file">● From files/photo.jpg</span>';
+          delBtn.style.display = 'none';
+        } else {
+          statusEl.textContent = 'No photo set';
+          sourceEl.innerHTML = '<span class="src-none">● No photo found</span>';
+          delBtn.style.display = 'none';
+        }
+      });
+    }
+
+    // Photo upload
+    function handlePhotoFile(file) {
+      if (!file || !file.type.startsWith('image/')) { showToast('Please select an image.', 'error'); return; }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const p = getData('profile');
+        p.photoOverride = ev.target.result;
+        setData('profile', p);
+        refreshPhotoUI();
+        showToast('Photo uploaded!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('photoUpload').onchange = e => handlePhotoFile(e.target.files[0]);
+
+    // Drag & drop photo
+    const photoDropZone = document.getElementById('photoDropZone');
+    photoDropZone.addEventListener('dragover', e => { e.preventDefault(); photoDropZone.classList.add('drag'); });
+    photoDropZone.addEventListener('dragleave', () => photoDropZone.classList.remove('drag'));
+    photoDropZone.addEventListener('drop', e => {
+      e.preventDefault(); photoDropZone.classList.remove('drag');
+      handlePhotoFile(e.dataTransfer.files[0]);
+    });
+
+    function deletePhoto() {
+      if (!confirm('Remove the uploaded photo? The site will use files/photo.jpg if it exists.')) return;
+      const p = getData('profile');
+      p.photoOverride = null;
+      setData('profile', p);
+      refreshPhotoUI();
+      showToast('Photo removed.');
+    }
+
+    function saveProfile() {
+      const p = getData('profile');
+      p.name  = document.getElementById('pName').value.trim()  || p.name;
+      p.email = document.getElementById('pEmail').value.trim() || p.email;
+      p.phone = document.getElementById('pPhone').value.trim() || p.phone;
+      p.about = document.getElementById('pAbout').value.trim() || p.about;
+      setData('profile', p);
+      showToast('Profile saved!');
+    }
+
+    // ── Education ──────────────────────────────
+    function loadEducation() {
+      const edu = getData('education');
+      const list = document.getElementById('eduList');
+      list.innerHTML = '';
+      edu.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'edu-edit-item';
+        div.innerHTML = `
+          <span class="edu-edit-label">Entry ${i + 1}</span>
+          <div class="two-col">
+            <div class="form-group">
+              <label>Years / Period</label>
+              <input type="text" id="eduYears${i}" value="${item.years}">
+            </div>
+            <div class="form-group">
+              <label>Institution</label>
+              <input type="text" id="eduInst${i}" value="${item.institution}">
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="form-group">
+              <label>Place</label>
+              <input type="text" id="eduPlace${i}" value="${item.place}">
+            </div>
+            <div class="form-group">
+              <label>Note (optional)</label>
+              <input type="text" id="eduNote${i}" value="${item.note}">
+            </div>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function saveEducation() {
+      const edu = getData('education');
+      edu.forEach((item, i) => {
+        item.years       = document.getElementById('eduYears'  + i).value.trim();
+        item.institution = document.getElementById('eduInst'   + i).value.trim();
+        item.place       = document.getElementById('eduPlace'  + i).value.trim();
+        item.note        = document.getElementById('eduNote'   + i).value.trim();
+      });
+      setData('education', edu);
+      showToast('Education saved!');
+    }
+
+    // ── Projects ───────────────────────────────
+    function loadProjects() {
+      const projects = getData('projects');
+      const list = document.getElementById('projList');
+      list.innerHTML = '';
+      if (!projects.length) {
+        list.innerHTML = '<p style="color:var(--text2);margin-bottom:24px;font-size:0.9rem">No projects yet. Add your first one below!</p>';
+        return;
+      }
+      projects.forEach((p, i) => {
+        const div = document.createElement('div');
+        div.className = 'proj-admin-card';
+        div.innerHTML = `
+          <div class="pac-info">
+            <div class="pac-title">${p.title}</div>
+            ${p.link ? `<div class="pac-link">${p.link}</div>` : ''}
+            <div class="pac-about">${p.about}</div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="deleteProject(${i})">🗑 Delete</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function addProject() {
+      const title = document.getElementById('newProjTitle').value.trim();
+      const link  = document.getElementById('newProjLink').value.trim();
+      const about = document.getElementById('newProjAbout').value.trim();
+      if (!title) { showToast('Enter a project title.', 'error'); return; }
+      if (!about) { showToast('Enter a description.', 'error'); return; }
+      const projects = getData('projects');
+      projects.push({ id: Date.now(), title, link, about });
+      setData('projects', projects);
+      document.getElementById('newProjTitle').value = '';
+      document.getElementById('newProjLink').value  = '';
+      document.getElementById('newProjAbout').value = '';
+      loadProjects();
+      showToast('Project added!');
+    }
+
+    function deleteProject(i) {
+      if (!confirm('Delete this project?')) return;
+      const projects = getData('projects');
+      projects.splice(i, 1);
+      setData('projects', projects);
+      loadProjects();
+      showToast('Project deleted.');
+    }
+
+    // ── CV ─────────────────────────────────────
+    function refreshCVUI() {
+      resolveCV(function(src, source) {
+        const statusEl = document.getElementById('cvStatusText');
+        const sourceEl = document.getElementById('cvSourceText');
+        const delBtn   = document.getElementById('deleteCVBtn');
+        if (source === 'upload') {
+          statusEl.textContent = 'CV uploaded via admin';
+          sourceEl.innerHTML = '<span class="src-upload">● From admin upload (overrides file)</span>';
+          delBtn.style.display = 'inline-flex';
+        } else if (source === 'file') {
+          statusEl.textContent = 'CV loaded from files/cv.pdf';
+          sourceEl.innerHTML = '<span class="src-file">● From files/cv.pdf</span>';
+          delBtn.style.display = 'none';
+        } else {
+          statusEl.textContent = 'No CV uploaded';
+          sourceEl.innerHTML = '<span class="src-none">● No CV found</span>';
+          delBtn.style.display = 'none';
+        }
+      });
+    }
+
+    function handleCVFile(file) {
+      if (!file || file.type !== 'application/pdf') { showToast('Please select a PDF file.', 'error'); return; }
+      if (file.size > 8 * 1024 * 1024) { showToast('PDF too large (max 8MB). Use files/cv.pdf instead.', 'error'); return; }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          setData('cv', ev.target.result);
+          refreshCVUI();
+          showToast('CV uploaded successfully!');
+        } catch(e) {
+          showToast('File too large for browser storage. Place cv.pdf in the files/ folder instead.', 'error');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('cvFileInput').onchange = e => handleCVFile(e.target.files[0]);
+
+    const cvDropZone = document.getElementById('cvDropZone');
+    cvDropZone.addEventListener('dragover', e => { e.preventDefault(); cvDropZone.classList.add('drag'); });
+    cvDropZone.addEventListener('dragleave', () => cvDropZone.classList.remove('drag'));
+    cvDropZone.addEventListener('drop', e => {
+      e.preventDefault(); cvDropZone.classList.remove('drag');
+      handleCVFile(e.dataTransfer.files[0]);
+    });
+
+    function deleteCV() {
+      if (!confirm('Remove the uploaded CV? The site will use files/cv.pdf if it exists.')) return;
+      setData('cv', null);
+      refreshCVUI();
+      showToast('CV removed.');
+    }
+
+    // ── Init ───────────────────────────────────
+    loadProfileTab();
+    loadEducation();
+    loadProjects();
+    refreshCVUI();
+  </script>
+</body>
+</html>

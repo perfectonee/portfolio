@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akash M — Portfolio</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── Hero ─────────────────────────────── */
+    .hero {
+      min-height: calc(100vh - 70px);
+      display: grid;
+      grid-template-columns: 1fr 480px;
+      align-items: center;
+      padding: 60px 80px;
+      gap: 60px;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; top: -250px; right: -150px;
+      width: 700px; height: 700px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(232,197,71,0.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute; bottom: -200px; left: -200px;
+      width: 500px; height: 500px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(45,106,79,0.06) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .hero-text { z-index: 1; }
+
+    .hero-label {
+      font-size: 0.78rem; letter-spacing: 0.3em;
+      text-transform: uppercase; color: var(--gold);
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 20px;
+    }
+    .hero-label::before { content:''; width: 30px; height: 1px; background: var(--gold); }
+
+    .hero-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.5rem, 7vw, 5.8rem);
+      font-weight: 300; line-height: 1.05;
+      margin-bottom: 28px;
+    }
+    .hero-name .last { color: var(--gold); }
+
+    .hero-role {
+      color: var(--text2); font-size: 1rem;
+      letter-spacing: 0.05em; margin-bottom: 30px;
+    }
+
+    .hero-about {
+      color: var(--text2); font-size: 0.95rem; line-height: 1.85;
+      max-width: 480px; margin-bottom: 40px;
+    }
+
+    .contact-chips {
+      display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 40px;
+    }
+    .contact-chip {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 18px;
+      color: var(--text2); font-size: 0.88rem;
+    }
+    .contact-chip .ch-icon { color: var(--gold); font-size: 1rem; }
+
+    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    /* ── Photo ───────────────────────────── */
+    .hero-photo { display: flex; justify-content: center; align-items: center; z-index: 1; }
+    .photo-frame {
+      width: 360px; height: 430px;
+      border-radius: 16px;
+      background: var(--bg2); border: 1px solid var(--border);
+      overflow: hidden; position: relative;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+    }
+    .photo-frame::before {
+      content: '';
+      position: absolute; inset: 0; border-radius: 16px; z-index: 1;
+      box-shadow: inset 0 0 0 1px rgba(232,197,71,0.12);
+    }
+    .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 10px;
+    }
+    .ph-initials {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 6rem; font-weight: 300; color: var(--gold); opacity: 0.35;
+    }
+    .ph-text { color: var(--text2); font-size: 0.8rem; opacity: 0.6; }
+
+    /* Photo corner badge */
+    .photo-badge {
+      position: absolute; bottom: 20px; left: 20px;
+      background: rgba(11,22,34,0.85); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 18px; z-index: 2;
+    }
+    .photo-badge .pb-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem; font-weight: 600;
+    }
+    .photo-badge .pb-role { color: var(--text2); font-size: 0.75rem; margin-top: 2px; }
+
+    /* ── Quick Nav Cards ─────────────────── */
+    .quick-section {
+      padding: 60px 80px 40px;
+      border-top: 1px solid var(--border);
+    }
+    .quick-section h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem; font-weight: 400;
+      color: var(--text2); margin-bottom: 28px;
+      letter-spacing: 0.05em;
+    }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .quick-card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 32px 28px;
+      text-decoration: none; color: var(--text);
+      transition: all 0.3s; position: relative; overflow: hidden;
+      display: block;
+    }
+    .quick-card::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+    }
+    .quick-card:hover {
+      border-color: rgba(232,197,71,0.3); transform: translateY(-6px);
+      box-shadow: 0 24px 50px rgba(0,0,0,0.35);
+    }
+    .quick-card:hover::after { transform: scaleX(1); }
+    .qc-icon { font-size: 2.2rem; margin-bottom: 18px; display: block; }
+    .qc-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem; font-weight: 400; margin-bottom: 10px;
+    }
+    .qc-desc { color: var(--text2); font-size: 0.87rem; line-height: 1.65; }
+    .qc-arrow {
+      position: absolute; top: 28px; right: 28px;
+      color: var(--gold); font-size: 1.3rem;
+      opacity: 0; transition: opacity 0.25s, transform 0.25s;
+    }
+    .quick-card:hover .qc-arrow { opacity: 1; transform: translateX(4px); }
+
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 60px 24px 40px;
+        text-align: center; gap: 50px;
+      }
+      .hero::before, .hero::after { display: none; }
+      .hero-label { justify-content: center; }
+      .hero-about { margin-left: auto; margin-right: auto; }
+      .contact-chips { justify-content: center; }
+      .hero-btns { justify-content: center; }
+      .hero-photo { order: -1; }
+      .photo-frame { width: 220px; height: 260px; }
+      .photo-badge { display: none; }
+      .quick-section { padding: 40px 24px; }
+      .quick-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="nav-logo">AM<span class="dot"></span></a>
+    <ul class="nav-links">
+      <li><a href="education.html" id="navEdu">Education</a></li>
+      <li><a href="projects.html" id="navProj">Projects</a></li>
+      <li><a href="cv.html" id="navCv">CV</a></li>
+      <li><a href="login.html" class="btn-login" id="navAdmin">Login</a></li>
+    </ul>
+  </nav>
+
+  <div class="page">
+    <section class="hero">
+      <div class="hero-text">
+        <div class="hero-label fade-up d1">Welcome to my portfolio</div>
+
+        <h1 class="hero-name fade-up d2" id="heroNameEl">AKASH <span style="color:var(--gold)">M</span></h1>
+
+        <p class="hero-role fade-up d3">Computer Engineering Student · Kerala</p>
+
+        <p class="hero-about fade-up d3" id="heroAbout">Loading...</p>
+
+        <div class="contact-chips fade-up d4">
+          <div class="contact-chip">
+            <span class="ch-icon">✉</span>
+            <span id="heroEmail">—</span>
+          </div>
+          <div class="contact-chip">
+            <span class="ch-icon">☏</span>
+            <span id="heroPhone">—</span>
+          </div>
+        </div>
+
+        <div class="hero-btns fade-up d5">
+          <a href="projects.html" class="btn btn-primary">View Projects →</a>
+          <a href="cv.html" class="btn btn-outline">My CV</a>
+        </div>
+      </div>
+
+      <div class="hero-photo fade-up d2">
+        <div class="photo-frame">
+          <div class="photo-placeholder" id="photoPlaceholder">
+            <span class="ph-initials" id="photoInitials">AM</span>
+            <span class="ph-text">Photo not set</span>
+          </div>
+          <img id="heroPhoto" src="" alt="Akash M" style="display:none;">
+          <div class="photo-badge">
+            <div class="pb-name" id="badgeName">Akash M</div>
+            <div class="pb-role">Computer Engineering</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="quick-section">
+      <h2>Explore</h2>
+      <div class="quick-grid">
+        <a href="education.html" class="quick-card fade-up d1">
+          <span class="qc-arrow">→</span>
+          <span class="qc-icon">🎓</span>
+          <h3 class="qc-title">Education</h3>
+          <p class="qc-desc">My academic journey — from Palad to Polytechnic. Explore my schooling and diploma.</p>
+        </a>
+        <a href="projects.html" class="quick-card fade-up d2">
+          <span class="qc-arrow">→</span>
+          <span class="qc-icon">⚡</span>
+          <h3 class="qc-title">Projects</h3>
+          <p class="qc-desc">Things I've built. Check out my projects and the tech behind them.</p>
+        </a>
+        <a href="cv.html" class="quick-card fade-up d3">
+          <span class="qc-arrow">→</span>
+          <span class="qc-icon">📄</span>
+          <h3 class="qc-title">Curriculum Vitae</h3>
+          <p class="qc-desc">Download or view my CV for a full overview of my skills and experience.</p>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <p>© 2025 Akash M &nbsp;·&nbsp; Kasaragod, Kerala</p>
+    </footer>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    setupNav(null);
+
+    const profile = getData('profile');
+
+    // Name — render inline with last word in gold
+    const parts = profile.name.trim().split(' ');
+    const first = parts.slice(0,-1).join(' ') || parts[0];
+    const last  = parts.length > 1 ? parts[parts.length-1] : '';
+    document.getElementById('heroNameEl').innerHTML = first + ' <span style=\"color:var(--gold)\">' + last + '</span>';
+    document.getElementById('badgeName').textContent = profile.name;
+
+    // About, Email, Phone
+    document.getElementById('heroAbout').textContent = profile.about;
+    document.getElementById('heroEmail').textContent = profile.email;
+    document.getElementById('heroPhone').textContent = profile.phone;
+
+    // Initials
+    document.getElementById('photoInitials').textContent =
+      profile.name.split(' ').map(n => n[0]).join('').toUpperCase();
+
+    // Photo — resolves: admin upload > files/photo.jpg > placeholder
+    resolvePhoto(function(src, source) {
+      if (src) {
+        document.getElementById('heroPhoto').src = src;
+        document.getElementById('heroPhoto').style.display = 'block';
+        document.getElementById('photoPlaceholder').style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
